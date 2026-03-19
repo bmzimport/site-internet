@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMZ Import – Formulaire</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0d0d0d;
+      --card: #161616;
+      --border: #2a2a2a;
+      --accent: #e8e8e8;
+      --dim: #888;
+      --red: #c0392b;
+      --blue: #1a3a6b;
+      --white: #ffffff;
+      --radius: 16px;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'Inter', -apple-system, sans-serif;
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    /* ───── LOGO ───── */
+    .logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+    .logo-img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #fff;
+      padding: 6px;
+    }
+    .logo-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    /* ───── CARD ───── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    /* ───── PROGRESS ───── */
+    .progress-bar-wrap {
+      margin-bottom: 36px;
+      display: none;
+    }
+    .progress-bar-wrap.visible { display: block; }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--dim);
+      margin-bottom: 8px;
+    }
+    .progress-track {
+      background: var(--border);
+      border-radius: 999px;
+      height: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), #2980b9);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* ───── STEPS ───── */
+    .step { display: none; animation: fadeIn 0.3s ease; }
+    .step.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .step-title {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    .step-sub {
+      font-size: 14px;
+      color: var(--dim);
+      margin-bottom: 32px;
+      line-height: 1.5;
+    }
+
+    /* ───── CHOICE CARDS ───── */
+    .choice-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .choice-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: transparent;
+      color: var(--white);
+      text-align: left;
+      width: 100%;
+    }
+    .choice-card:hover {
+      border-color: #555;
+      background: #1e1e1e;
+    }
+    .choice-icon {
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    .choice-label { font-size: 15px; font-weight: 600; }
+    .choice-desc { font-size: 13px; color: var(--dim); margin-top: 3px; }
+
+    /* ───── OPTION BUTTONS ───── */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-btn {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: transparent;
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      width: 100%;
+    }
+    .option-btn:hover { border-color: #555; background: #1e1e1e; }
+    .option-btn.selected { border-color: #2980b9; background: rgba(41, 128, 185, 0.12); color: #5dade2; }
+
+    /* ───── SLIDER ───── */
+    .slider-wrap { margin-top: 8px; }
+    .slider-value {
+      font-size: 36px;
+      font-weight: 800;
+      margin-bottom: 24px;
+      color: var(--white);
+    }
+    .slider-value span { font-size: 20px; font-weight: 500; color: var(--dim); margin-left: 4px; }
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      appearance: none;
+      background: var(--border);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.4);
+      cursor: pointer;
+    }
+    .slider-range {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--dim);
+      margin-top: 10px;
+    }
+
+    /* ───── INPUTS ───── */
+    .field-group { display: flex; flex-direction: column; gap: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--dim);
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      background: #1c1c1c;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--white);
+      font-size: 15px;
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    .field input:focus { border-color: #2980b9; }
+    .field input::placeholder { color: #444; }
+
+    /* ───── SIMULATOR ───── */
+    .sim-input-wrap { position: relative; margin-bottom: 28px; }
+    .sim-input-wrap .currency-label {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--dim);
+      pointer-events: none;
+    }
+    .sim-input-wrap input {
+      width: 100%;
+      background: #1c1c1c;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--white);
+      font-size: 28px;
+      font-weight: 700;
+      padding: 16px 60px 16px 20px;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    .sim-input-wrap input:focus { border-color: #2980b9; }
+    .sim-input-wrap input::placeholder { color: #333; font-size: 24px; }
+
+    .sim-breakdown {
+      background: #111;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .sim-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      font-size: 14px;
+    }
+    .sim-row:not(:last-child) { border-bottom: 1px solid #222; }
+    .sim-row .label { color: var(--dim); }
+    .sim-row .val { font-weight: 600; }
+    .sim-total {
+      border-top: 1px solid #333;
+      margin-top: 4px;
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .sim-note {
+      font-size: 11px;
+      color: #555;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    /* ───── WHATSAPP PAGE ───── */
+    .wa-page {
+      text-align: center;
+    }
+    .wa-icon {
+      font-size: 56px;
+      margin-bottom: 16px;
+    }
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #25D366;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 12px;
+      padding: 16px 32px;
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 24px;
+      transition: background 0.2s;
+    }
+    .wa-btn:hover { background: #1ebe5d; }
+
+    /* ───── THANK YOU ───── */
+    .thankyou { text-align: center; }
+    .thankyou .check {
+      font-size: 56px;
+      margin-bottom: 20px;
+    }
+    .thankyou-logo {
+      width: 90px;
+      height: 90px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #fff;
+      padding: 8px;
+      margin: 28px auto 0;
+      display: block;
+    }
+
+    /* ───── BUTTONS ───── */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 32px;
+    }
+    .btn {
+      flex: 1;
+      padding: 15px 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn-back {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--dim);
+    }
+    .btn-back:hover { border-color: #555; color: #fff; }
+    .btn-next {
+      background: #fff;
+      color: #000;
+    }
+    .btn-next:hover { background: #e0e0e0; }
+    .btn-next:disabled { background: #2a2a2a; color: #555; cursor: not-allowed; }
+    .btn-submit {
+      background: linear-gradient(135deg, var(--blue), #2980b9);
+      color: #fff;
+    }
+    .btn-submit:hover { opacity: 0.9; }
+
+    /* ───── BACK TO START ───── */
+    .back-start {
+      background: transparent;
+      border: none;
+      color: var(--dim);
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 20px;
+      text-decoration: underline;
+      font-family: inherit;
+    }
+    .back-start:hover { color: #fff; }
+
+    @media (max-width: 540px) {
+      .card { padding: 28px 20px; }
+      .step-title { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Logo -->
+  <div class="logo-wrap">
+    <img class="logo-img" src="logo.png" alt="BMZ Import" onerror="this.style.display='none'" />
+    <div class="logo-name">BMZ Import</div>
+  </div>
+
+  <div class="card">
+
+    <!-- Progress bar -->
+    <div class="progress-bar-wrap" id="progressWrap">
+      <div class="progress-label">
+        <span id="progressText">Étape 1 sur 4</span>
+        <span id="progressPct">25%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 25%"></div>
+      </div>
+    </div>
+
+    <!-- ── STEP 0 : Choix initial ── -->
+    <div class="step active" id="step-0">
+      <div class="step-title">Bienvenue chez BMZ Import 🇬🇧→🇫🇷</div>
+      <div class="step-sub">Comment pouvons-nous vous aider ?</div>
+      <div class="choice-grid">
+        <button class="choice-card" onclick="goImport()">
+          <div class="choice-icon">🚗</div>
+          <div>
+            <div class="choice-label">Importer ma voiture</div>
+            <div class="choice-desc">Je veux importer un véhicule RHD depuis le Royaume-Uni</div>
+          </div>
+        </button>
+        <button class="choice-card" onclick="goRenseignements()">
+          <div class="choice-icon">💬</div>
+          <div>
+            <div class="choice-label">Obtenir des renseignements</div>
+            <div class="choice-desc">Parler directement avec l'équipe BMZ</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── STEP WA : Renseignements → WhatsApp ── -->
+    <div class="step" id="step-wa">
+      <div class="wa-page">
+        <div class="wa-icon">📲</div>
+        <div class="step-title">On vous répond en direct</div>
+        <div class="step-sub">Notre équipe est disponible sur WhatsApp pour répondre à toutes vos questions.</div>
+        <a class="wa-btn" href="https://wa.me/33781296316" target="_blank">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Contacter sur WhatsApp
+        </a>
+        <br/>
+        <button class="back-start" onclick="goStep('step-0')">← Retour</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 1 : Délai ── -->
+    <div class="step" id="step-1">
+      <div class="step-title">Dans combien de temps ?</div>
+      <div class="step-sub">Quel est votre horizon pour cet import ?</div>
+      <div class="options-grid" id="delai-options">
+        <button class="option-btn" onclick="selectOption(this, 'delai')">⚡ Au plus vite</button>
+        <button class="option-btn" onclick="selectOption(this, 'delai')">📅 Sous 1 mois</button>
+        <button class="option-btn" onclick="selectOption(this, 'delai')">📆 Moins de 3 mois</button>
+        <button class="option-btn" onclick="selectOption(this, 'delai')">🗓 Moins de 6 mois</button>
+        <button class="option-btn" onclick="selectOption(this, 'delai')">⏳ Sous 1 an</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goStep('step-0')">Retour</button>
+        <button class="btn btn-next" id="btn-next-1" onclick="goStep('step-2')" disabled>Suivant</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 2 : Budget ── -->
+    <div class="step" id="step-2">
+      <div class="step-title">Quel est votre budget ?</div>
+      <div class="step-sub">Import compris (homologation, immatriculation...)</div>
+      <div class="slider-wrap">
+        <div class="slider-value" id="budgetDisplay">10 000 <span>€</span></div>
+        <input type="range" id="budgetSlider" min="5000" max="50000" step="1000" value="10000"
+               oninput="updateBudget(this.value)" />
+        <div class="slider-range">
+          <span>5 000 €</span>
+          <span>50 000 €</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goStep('step-1')">Retour</button>
+        <button class="btn btn-next" onclick="goStep('step-3')">Suivant</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 3 : Coordonnées ── -->
+    <div class="step" id="step-3">
+      <div class="step-title">Vos coordonnées</div>
+      <div class="step-sub">Pour que l'équipe BMZ puisse vous recontacter.</div>
+      <div class="field-group">
+        <div class="field">
+          <label>Prénom</label>
+          <input type="text" id="prenom" placeholder="Jean" oninput="checkStep3()" />
+        </div>
+        <div class="field">
+          <label>Nom</label>
+          <input type="text" id="nom" placeholder="Dupont" oninput="checkStep3()" />
+        </div>
+        <div class="field">
+          <label>Numéro de téléphone</label>
+          <input type="tel" id="telephone" placeholder="+33 6 00 00 00 00" oninput="checkStep3()" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goStep('step-2')">Retour</button>
+        <button class="btn btn-next" id="btn-next-3" onclick="goStep('step-4')" disabled>Suivant</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 4 : Simulateur ── -->
+    <div class="step" id="step-4">
+      <div class="step-title">Simulateur de coût</div>
+      <div class="step-sub">Entrez le prix du véhicule en livres sterling pour estimer votre budget total.</div>
+
+      <div class="sim-input-wrap">
+        <input type="number" id="gbpInput" placeholder="0" min="0" oninput="updateSim()" />
+        <div class="currency-label">£ GBP</div>
+      </div>
+
+      <div class="sim-breakdown">
+        <div class="sim-row">
+          <span class="label">Prix véhicule (converti)</span>
+          <span class="val" id="simEur">— €</span>
+        </div>
+        <div class="sim-row">
+          <span class="label">Frais d'import estimés</span>
+          <span class="val">+ 3 000 €</span>
+        </div>
+        <div class="sim-total">
+          <span>Total estimé</span>
+          <span id="simTotal">— €</span>
+        </div>
+      </div>
+      <div class="sim-note">* Taux de change indicatif : 1 £ ≈ 1,17 €. Les frais d'import incluent le transport, la préparation et les démarches administratives. Estimation non contractuelle.</div>
+
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goStep('step-3')">Retour</button>
+        <button class="btn btn-submit" onclick="goStep('step-done')">Envoyer ma demande ✓</button>
+      </div>
+    </div>
+
+    <!-- ── STEP DONE : Merci ── -->
+    <div class="step" id="step-done">
+      <div class="thankyou">
+        <div class="check">✅</div>
+        <div class="step-title">Merci pour votre demande !</div>
+        <div class="step-sub" style="margin-top: 12px;">Nous vous recontactons dans les plus brefs délais. L'équipe BMZ Import est impatiente de vous accompagner dans votre projet.</div>
+        <img class="thankyou-logo" src="logo.png" alt="BMZ Import" onerror="this.style.display='none'" />
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const GBP_TO_EUR = 1.17;
+    const IMPORT_COST = 3000;
+
+    let selectedDelai = null;
+
+    function goStep(id) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      updateProgress(id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goImport() { goStep('step-1'); }
+    function goRenseignements() { goStep('step-wa'); }
+
+    const stepOrder = ['step-1', 'step-2', 'step-3', 'step-4', 'step-done'];
+    const stepLabels = ['1 sur 4', '2 sur 4', '3 sur 4', '4 sur 4', ''];
+
+    function updateProgress(id) {
+      const wrap = document.getElementById('progressWrap');
+      const fill = document.getElementById('progressFill');
+      const text = document.getElementById('progressText');
+      const pct = document.getElementById('progressPct');
+
+      if (['step-0', 'step-wa'].includes(id)) {
+        wrap.classList.remove('visible');
+        return;
+      }
+
+      wrap.classList.add('visible');
+
+      if (id === 'step-done') {
+        fill.style.width = '100%';
+        text.textContent = 'Formulaire complété';
+        pct.textContent = '100%';
+        return;
+      }
+
+      const idx = stepOrder.indexOf(id);
+      const percent = Math.round(((idx + 1) / (stepOrder.length - 1)) * 100);
+      fill.style.width = percent + '%';
+      text.textContent = 'Étape ' + stepLabels[idx];
+      pct.textContent = percent + '%';
+    }
+
+    function selectOption(btn, group) {
+      document.querySelectorAll(`#delai-options .option-btn`).forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedDelai = btn.textContent;
+      document.getElementById('btn-next-1').disabled = false;
+    }
+
+    function updateBudget(val) {
+      const formatted = parseInt(val).toLocaleString('fr-FR');
+      document.getElementById('budgetDisplay').innerHTML = formatted + ' <span>€</span>';
+    }
+
+    function checkStep3() {
+      const p = document.getElementById('prenom').value.trim();
+      const n = document.getElementById('nom').value.trim();
+      const t = document.getElementById('telephone').value.trim();
+      document.getElementById('btn-next-3').disabled = !(p && n && t);
+    }
+
+    function updateSim() {
+      const gbp = parseFloat(document.getElementById('gbpInput').value) || 0;
+      const eur = gbp * GBP_TO_EUR;
+      const total = eur + IMPORT_COST;
+
+      document.getElementById('simEur').textContent = gbp > 0
+        ? Math.round(eur).toLocaleString('fr-FR') + ' €' : '— €';
+      document.getElementById('simTotal').textContent = gbp > 0
+        ? Math.round(total).toLocaleString('fr-FR') + ' €' : '— €';
+    }
+  </script>
+</body>
+</html>
